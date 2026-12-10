@@ -172,7 +172,9 @@ table.edit input{width:100%;min-width:90px}
 
 .kpi .v{font-size:clamp(1.1rem,1.65vw,1.5rem);white-space:nowrap}@media (max-width:760px){.kpi .v{font-size:1.1rem}}
 .btn.upload{background:#f59e0b;color:#3b2400}.uploads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.admin .uploads label.drop{padding:20px 14px;margin:0;gap:4px;align-items:center}.drop i{font-size:2rem;font-style:normal}.drop span{font-size:.8rem;color:var(--muted)}.drop em{font-style:normal;font-size:.82rem;color:var(--muted)}.drop em.done{color:var(--green);font-weight:700}.drop u{text-decoration:none;background:var(--blue);color:#fff;border-radius:9px;padding:6px 20px;margin-top:8px;font-weight:600}@media (max-width:760px){.uploads{grid-template-columns:1fr}}
-.now{border:2px solid #0f2a47}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.now h3{margin:0 0 6px}.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.88rem}.line b{white-space:nowrap}.line.sub{color:var(--muted);font-size:.8rem}.gap{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:10px;padding:9px 12px;margin:6px 0;font-weight:700}.gap b{font-size:1.25rem;white-space:nowrap}.gap.good{background:#dcfce7;color:#15803d}.gap.late{background:#fee2e2;color:#b91c1c}.gap small{color:inherit}.advice{margin:12px 0 0;padding:10px 24px;background:#f4f7fb;border-radius:10px;font-size:.88rem}@media (max-width:900px){.three{grid-template-columns:1fr}}
+.now{border:2px solid #0f2a47}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.now h3{margin:0 0 6px}.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.88rem}.line b{white-space:nowrap}.line.sub{color:var(--muted);font-size:.8rem}.gap{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:10px;padding:9px 12px;margin:6px 0;font-weight:700}.gap b{font-size:1.25rem;white-space:nowrap}.gap.good{background:#dcfce7;color:#15803d}.gap.late{background:#fee2e2;color:#b91c1c}.gap small{color:inherit}.advice{margin:12px 0 0;padding:10px 24px;background:#f4f7fb;border-radius:10px;font-size:.88rem}@media print{.cf,.fpop{display:none!important}}
+@media (max-width:900px){.three{grid-template-columns:1fr}}
+.cf{border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;padding:0 2px;font-size:.75rem}.cf:hover{opacity:1}.cf.on{opacity:1;color:#fff;background:#0f2a47;border-radius:4px}.fpop{position:absolute;z-index:60;background:#fff;color:#1b2430;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px;font-size:.84rem}.fsearch{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}.fbtns{display:flex;gap:6px;align-items:center;margin-bottom:6px}.fbtns button{border:1px solid var(--line);background:#f4f7fb;border-radius:8px;padding:3px 8px;cursor:pointer;font:inherit}.fcount{margin-inline-start:auto;color:var(--muted);font-size:.75rem}.flist{max-height:240px;overflow:auto}.fopt{display:flex;gap:6px;align-items:center;padding:3px 0}.fopt span{flex:1;overflow-wrap:anywhere}.fopt small{color:var(--muted)}.hours{max-height:300px;overflow:auto;margin:6px 0}.hours label{display:flex;gap:8px;align-items:center;padding:3px 0}.hours b{width:48px;direction:ltr;font-size:.8rem}.hours input{flex:1;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font:inherit}
 label.btn{cursor:pointer;margin:0}.offer-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.offer-tools .btn{font-size:.78rem;padding:5px 8px}.offer-tools p{width:100%;margin:0;font-size:.8rem}.modal .note label{margin:4px 0}.modal select,.modal input{max-width:100%}
 </style>
 </head>
@@ -277,7 +279,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   };
 
   /* ---------------- القنوات: المسؤول قد يمسك أكثر من قناة ---------------- */
-  C.channelKey = s => latin(C.text(s)).toLowerCase().replace(/ـ/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[\s_\-\/\\()\[\].]+/g, '');
+  // ساعة بنظام 12: '00' → 12 ص، '13' → 1 م
+  C.hour12 = k => { const h = Number(k); return `${h % 12 || 12} ${h < 12 ? 'ص' : 'م'}`; };
+  C.channelKey = s => latin(C.text(s)).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[\s_\-\/\\()\[\].]+/g, '');
   // الفاصل بين قناتين: " - " أو فاصلة أو | (علامة + جزء من اسم القناة "اجل +")
   C.splitChannels = s => C.text(s).split(/\s+[-–—]\s+|\s*[,،|؛;]\s*/).map(C.text).filter(Boolean);
   C.channelList = state => {
@@ -773,8 +777,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   };
 
   /* ---------------- حالة البيانات والدمج ---------------- */
-  C.emptyState = () => ({ targets: [], pulls: [], activities: [], products: [], catalog: [], report: null, offers: [], offerList: [], changelog: [], meta: { updatedAt: null, demo: false, issues: [] } });
-  C.DATA_FILES = ['targets', 'pulls', 'activities', 'products', 'catalog', 'report', 'offers', 'offerList', 'changelog', 'meta'];
+  C.emptyState = () => ({ targets: [], pulls: [], activities: [], products: [], catalog: [], hours: [], report: null, offers: [], offerList: [], changelog: [], meta: { updatedAt: null, demo: false, issues: [] } });
+  C.DATA_FILES = ['targets', 'pulls', 'activities', 'products', 'catalog', 'hours', 'report', 'offers', 'offerList', 'changelog', 'meta'];
   const by = (...keys) => (a, b) => { for (const k of keys) { const r = String(a[k]).localeCompare(String(b[k]), 'ar'); if (r) return r; } return 0; };
   const log = (state, entry, at) => state.changelog.push(Object.assign({ at }, entry));
   const FIELD = { sales: 'المبيعات', margin: 'الربحية', orders: 'الأوردرات', target_sales: 'تارجت المبيعات', target_margin: 'تارجت الربحية', working_days: 'أيام التارجت' };
@@ -894,6 +898,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     } else if (op.t === 'acts') {
       state.activities = state.activities.filter(a => !same(a, op))
         .concat(op.rows.map(r => Object.assign({ date: op.date, person: op.person }, r))).sort(by('date', 'person'));
+    } else if (op.t === 'hours') {
+      // خطة الساعات: { '08': 'نص' } — الساعات الفاضية تتشال
+      const plan = {};
+      Object.keys(op.plan || {}).sort().forEach(h => { const t = C.text(op.plan[h]); if (t) plan[h] = t; });
+      state.hours = (state.hours || []).filter(x => !same(x, op));
+      if (Object.keys(plan).length) state.hours.push({ date: op.date, person: op.person, plan });
+      state.hours.sort(by('date', 'person'));
     } else if (op.t === 'offers') {
       // سعر العرض يتحفظ مع اليوم نفسه حتى لا يتغير برفع شيت جديد
       const old = state.offers.find(o => same(o, op)), prices = Object.assign({}, old && old.prices, op.prices);
@@ -998,6 +1009,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         remaining: p ? t.target_sales - achieved : null,
         activities: state.activities.filter(a => a.person === person && a.date === date),
         skus: C.daySkus(state, person, date),
+        hours: ((state.hours || []).find(x => x.person === person && x.date === date) || {}).plan || {},
       };
     });
     const expected = daily * elapsed;
@@ -1079,6 +1091,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         remaining: has ? out.target - cumSales : null,
         activities: [].concat(...parts.map(p => p.activities)),
         skus: [].concat(...parts.map(p => p.skus)),
+        hoursAll: list.map((x, k) => ({ person: x.person, plan: x.days[i].hours })).filter(h => Object.keys(h.plan).length),
         notes: '',
       };
     });
@@ -1299,6 +1312,104 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
 </script>
 <script>
+/* فلاتر: نافذة اختيار عامة + فلتر على رأس كل جدول */
+(function () {
+  'use strict';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let open = null;
+  const colState = new Map(); // مفتاح العمود -> مجموعة القيم المستبعدة
+
+  function close() { if (open) { open.el.remove(); open = null; } }
+
+  /** items: [{v, label}] — allowed: Set — onChange(Set) تُستدعى مع كل تغيير */
+  function popup(anchor, opts) {
+    close();
+    const el = document.createElement('div');
+    el.className = 'fpop'; el.setAttribute('dir', 'rtl');
+    document.body.appendChild(el);
+    open = { el, anchor };
+    const allowed = new Set(opts.allowed);
+    el.innerHTML = `<input type="search" class="fsearch" placeholder="بحث…"><div class="fbtns"><button type="button" data-f="all">تحديد الكل</button><button type="button" data-f="none">إلغاء الكل</button><span class="fcount"></span></div><div class="flist"></div>`;
+    const list = el.querySelector('.flist'), search = el.querySelector('.fsearch'), count = el.querySelector('.fcount');
+    const visible = () => { const q = search.value.trim().toLowerCase(); return opts.items.filter(i => !q || i.label.toLowerCase().includes(q)); };
+    const paint = () => {
+      const rows = visible();
+      list.innerHTML = rows.map(i => `<label class="fopt"><input type="checkbox" value="${esc(i.v)}" ${allowed.has(i.v) ? 'checked' : ''}> <span>${esc(i.label) || '(فارغ)'}</span>${i.n ? `<small>${i.n}</small>` : ''}</label>`).join('') || '<p class="muted">لا توجد نتائج</p>';
+      count.textContent = `${allowed.size} / ${opts.items.length}`;
+    };
+    paint();
+    const emit = () => opts.onChange(new Set(allowed));
+    search.addEventListener('input', paint);
+    el.addEventListener('click', e => {
+      const f = e.target.dataset.f; if (!f) return;
+      // تحديد الكل / إلغاء الكل يطبَّق على النتائج الظاهرة (لو فيه بحث)
+      visible().forEach(i => { if (f === 'all') allowed.add(i.v); else allowed.delete(i.v); });
+      paint(); emit();
+    });
+    el.addEventListener('change', e => {
+      if (e.target.type !== 'checkbox') return;
+      if (e.target.checked) allowed.add(e.target.value); else allowed.delete(e.target.value);
+      count.textContent = `${allowed.size} / ${opts.items.length}`; emit();
+    });
+    const r = anchor.getBoundingClientRect(), w = Math.min(280, window.innerWidth - 16);
+    el.style.width = w + 'px';
+    el.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + window.scrollX + 'px';
+    el.style.top = r.bottom + window.scrollY + 4 + 'px';
+    search.focus();
+  }
+  document.addEventListener('mousedown', e => { if (open && !open.el.contains(e.target) && !open.anchor.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  /* ---------- فلاتر رؤوس الجداول ---------- */
+  const cellText = td => { const i = td.querySelector('input,select,textarea'); return (i ? i.value : td.textContent).replace(/\s+/g, ' ').trim(); };
+  function keyOf(table, label) {
+    const sec = table.closest('section,.card,.panel,div');
+    const h = sec && sec.querySelector('h2,h3');
+    const on = sec && sec.querySelector('.seg .on');
+    return [h ? h.textContent.trim() : '', on ? on.textContent.trim() : '', label].join('|');
+  }
+  function apply(table) {
+    const rows = [...table.tBodies].flatMap(b => [...b.rows]);
+    const active = [...table.querySelectorAll('th[data-fkey]')].map(th => ({ th, idx: +th.dataset.fidx, ex: colState.get(th.dataset.fkey) })).filter(x => x.ex && x.ex.size);
+    rows.forEach(tr => {
+      const hide = active.some(a => { const td = tr.cells[a.idx]; return td && a.ex.has(cellText(td)); });
+      tr.style.display = hide ? 'none' : '';
+    });
+    table.querySelectorAll('th[data-fkey]').forEach(th => { const ex = colState.get(th.dataset.fkey); th.querySelector('.cf').classList.toggle('on', !!(ex && ex.size)); });
+  }
+  function enhance(root) {
+    (root || document).querySelectorAll('table').forEach(table => {
+      if (table.closest('.dropdown, .fpop, .modal, dialog') || !table.tHead || !table.tHead.rows.length) return;
+      const head = table.tHead.rows[table.tHead.rows.length - 1];
+      [...head.cells].forEach((th, idx) => {
+        if (th.colSpan > 1 || th.querySelector('.cf')) return;
+        const label = th.textContent.trim(); if (!label) return;
+        th.dataset.fkey = keyOf(table, label); th.dataset.fidx = idx;
+        th.insertAdjacentHTML('beforeend', ' <button type="button" class="cf" title="فلتر العمود">▾</button>');
+      });
+      apply(table);
+    });
+  }
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.cf'); if (!btn) return;
+    e.stopPropagation();
+    const th = btn.closest('th'), table = th.closest('table'), idx = +th.dataset.fidx, key = th.dataset.fkey;
+    const counts = new Map();
+    [...table.tBodies].forEach(b => [...b.rows].forEach(tr => { const td = tr.cells[idx]; if (td) { const v = cellText(td); counts.set(v, (counts.get(v) || 0) + 1); } }));
+    const items = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'ar', { numeric: true })).map(v => ({ v, label: v, n: counts.get(v) }));
+    const ex = colState.get(key) || new Set();
+    popup(btn, { items, allowed: new Set(items.filter(i => !ex.has(i.v)).map(i => i.v)), onChange: set => {
+      const out = new Set(items.filter(i => !set.has(i.v)).map(i => i.v));
+      if (out.size) colState.set(key, out); else colState.delete(key);
+      apply(table);
+    } });
+  }, true);
+
+  window.Filters = { popup, close, enhance, clearColumns: () => colState.clear(), activeColumns: () => [...colState.values()].filter(s => s.size).length };
+})();
+
+</script>
+<script>
 /* لوحة "موقفك النهارده" وتحليلات تقرير الطلبات */
 (function () {
   'use strict';
@@ -1451,14 +1562,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       ${stale ? '<p class="neg">⚠ الكتالوج المحفوظ قديم (التكلفة من عمود Front Margin). ارفع تقرير المنتجات تاني عشان التكلفة والمخزون يتصلحوا.</p>' : ''}${t.note ? `<p class="hint">${esc(t.note)}</p>` : ''}
       <div class="scroll tall"><table><thead><tr>${t.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rows.slice(0, 200).map(row => `<tr>${row.map((v, i) => cell(v, t.types[i])).join('')}</tr>`).join('')}</tbody></table></div></section>`;
   }
+  function hoursSheet(state, v) {
+    const people = v.person ? [v.person] : C.peopleOf(state, v.month).map(p => p.person);
+    const rows = [];
+    (state.hours || []).forEach(h => {
+      if (!people.includes(h.person) || h.date < v.from || h.date > v.to) return;
+      Object.keys(h.plan).sort().forEach(k => rows.push([h.date, h.person, C.hour12(k), h.plan[k]]));
+    });
+    return rows.length ? [{ name: 'خطة الساعات', rtl: true, columns: [{ header: 'التاريخ', type: 'date', width: 13 }, { header: 'المسؤول', type: 'text', width: 18 }, { header: 'الساعة', type: 'text', width: 10 }, { header: 'الخطة', type: 'text', width: 60 }], rows }] : [];
+  }
   function exportSheets(state, v, only) {
     const people = v.person ? [v.person] : C.peopleOf(state, v.month).map(p => p.person);
     const res = people.map(p => C.compute(state, p, v.month, C.cairoToday())).filter(Boolean);
     if (!res.length) return [];
     const r = v.person ? res[0] : C.combine(res);
     const type = { t: 'text', i: 'int', p: 'pct', s: 'pct' }, decHeads = ['سعر الكرتونة', 'التكلفة', 'المخزون (كرتونة)'];
-    return tables(state, r, v.from, v.to).concat(catalogTables(state)).filter(t => t.rows.length && (!only || t.id === only))
-      .map(t => ({ name: t.title, rtl: true, columns: t.head.map((h, i) => ({ header: h, type: decHeads.includes(h) ? 'dec' : type[t.types[i]], width: i < 2 ? 26 : 16 })), rows: t.rows }));
+    const extra = only ? [] : hoursSheet(state, v);
+    return extra.concat(tables(state, r, v.from, v.to).concat(catalogTables(state)).filter(t => t.rows.length && (!only || t.id === only))
+      .map(t => ({ name: t.title, rtl: true, columns: t.head.map((h, i) => ({ header: h, type: decHeads.includes(h) ? 'dec' : type[t.types[i]], width: i < 2 ? 26 : 16 })), rows: t.rows })));
   }
   window.Views = { today, analytics, exportSheets };
 })();
@@ -1605,7 +1726,32 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return C.combine(people.map(p => C.compute(state, p.person, view.month, today())));
   }
 
-  function render() {
+  /* ---- فلتر القنوات على مستوى السيستيم كله ---- */
+  let fullState = null;
+  const allChannels = () => {
+    const m = new Map(), full = fullState || state;
+    full.pulls.forEach(p => { if (p.channel) m.set(C.channelKey(p.channel), p.channel); });
+    full.targets.forEach(t => C.splitChannels(t.channel).forEach(c => m.set(C.channelKey(c), c)));
+    return [...m].map(([v, label]) => ({ v, label })).sort((x, y) => x.label.localeCompare(y.label, 'ar'));
+  };
+  function filteredState(full) {
+    if (!view.channels) return full;
+    const set = new Set(view.channels), ok = ch => !ch || set.has(C.channelKey(ch));
+    const f = Object.assign({}, full);
+    f.pulls = full.pulls.filter(p => ok(p.channel));
+    f.targets = full.targets.filter(t => C.splitChannels(t.channel).some(c => set.has(C.channelKey(c))));
+    if (full.report) f.report = Object.assign({}, full.report, { lost: full.report.lost.filter(l => ok(l.channel)), pending: full.report.pending.filter(l => ok(l.channel)), follow: full.report.follow.filter(l => ok(l.channel)) });
+    return f;
+  }
+  // كل العرض والتصدير بيشتغل على البيانات بعد الفلتر؛ التعديل بيفضل على البيانات الكاملة
+  function withFilter(fn) { const full = state; fullState = full; state = filteredState(full); try { return fn(); } finally { state = full; fullState = null; } }
+  function render() { withFilter(renderView); if (window.Filters) window.Filters.enhance(document.getElementById('app')); }
+  function channelNote() {
+    if (!view.channels) return '';
+    const set = new Set(view.channels), partial = state.targets.filter(t => view.month === t.month && C.splitChannels(t.channel).some(c => !set.has(C.channelKey(c))));
+    return `<div class="note">🔎 فلتر القنوات شغال (${view.channels.length} من ${allChannels().length}). ${partial.length ? 'التارجت بيفضل لكل قنوات المسؤول لأنه مش مقسّم على القناة، فنسبة الإنجاز هتبان أقل.' : ''} <button class="btn ghost" data-act="channels-all">إلغاء الفلتر</button></div>`;
+  }
+  function renderView() {
     const { months, days, people } = ensureView();
     const r = current(people);
     const who = view.person === 'all' ? 'مقارنة الكل' : r ? `${r.person} — ${r.channel}` : '';
@@ -1629,12 +1775,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <label>من <select id="from">${days.map(d => `<option value="${d}" ${d === view.from ? 'selected' : ''}>${Number(d.slice(8))}</option>`).join('')}</select></label>
             <label>إلى <select id="to">${days.map(d => `<option value="${d}" ${d === view.to ? 'selected' : ''}>${Number(d.slice(8))}</option>`).join('')}</select></label>
             <button class="btn ghost" data-act="csv">تصدير CSV</button>
-            <button class="btn ghost" data-act="share">ملخص للواتساب</button>
-            <button class="btn ghost" data-act="refresh" title="يجيب آخر data.bin منشور">🔄 تحديث</button>
-            <button class="btn ghost" data-act="print">طباعة / PDF</button>
           </div>
         </div>
         <main class="fade">
+          ${channelNote()}
           ${kpis(r)}
           ${daysTable(r)}
           ${r.note ? `<div class="note">ℹ️ ${esc(r.note)}</div>` : ''}
@@ -1661,6 +1805,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       <div><h1>لوحة التارجت والمبيعات</h1><p>${esc(C.monthLabel(view.month))}${who ? ' · ' + esc(who) : ''}</p></div>
       <div class="actions">
         ${state.meta.demo ? '<span class="chip warn">عرض تجريبي — أرقام افتراضية</span>' : ''}
+        <button class="btn ghost-light" data-act="channels">القنوات: ${view.channels ? view.channels.length + ' مختارة' : 'الكل'} ▾</button>
         <select id="month" aria-label="الشهر">${(months.length ? months : [view.month]).map(m => `<option value="${m}" ${m === view.month ? 'selected' : ''}>${C.monthLabel(m)}</option>`).join('')}</select>
         <span class="chip">آخر تحديث: ${esc(timeLabel(state.meta.updatedAt))}</span>
         <button class="btn upload" data-act="upload">⬆ رفع الشيتات</button>
@@ -1776,17 +1921,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return rows.map(x => { const p = cat.get(x.sku) || {};
       return `<span class="act" title="${esc(x.sku)}">${r.all ? esc(x.person) + ': ' : ''}${esc(p.name || x.sku)}${x.offer ? ` <small>— عرض ${C.dec(x.offer)}${p.price ? ` (بدل ${C.dec(p.price)})` : ''}</small>` : ''}</span>`; }).join('');
   }
+  function hoursChips(r, d) {
+    const groups = r.all ? d.hoursAll : [{ person: r.person, plan: d.hours || {} }];
+    return groups.map(g => Object.keys(g.plan).sort().map(h => `<span class="act" title="${esc(g.plan[h])}">${r.all ? esc(g.person) + ' ' : ''}<b>${C.hour12(h)}</b> ${esc(g.plan[h])}</span>`).join('')).join('');
+  }
   function activitiesTable(r) {
     const edit = admin && !r.all;
     const days = r.days.filter(inPeriod);
     return `<section class="card"><div class="head"><h2>أنشطة كل يوم</h2><span class="hint">${r.all ? 'اختر مسؤولًا للتعديل' : edit ? 'اضغط على الخانة للاختيار' : 'التعديل للأدمن فقط'}</span>
       ${admin ? '<button class="btn ghost" data-act="export-activities">تصدير شيت الأنشطة</button>' : ''}</div>
-      <div class="scroll tall"><table><thead><tr><th>اليوم</th><th>المبيعات</th><th>الأنشطة</th><th>أصناف العروض</th></tr></thead><tbody>
+      <div class="scroll tall"><table><thead><tr><th>اليوم</th><th>المبيعات</th><th>الأنشطة</th><th>خطة الساعات</th><th>أصناف العروض</th></tr></thead><tbody>
       ${days.map(d => {
         const chips = d.activities.map(a => `<span class="act" title="${esc(a.notes)}">${r.all ? esc(a.person) + ': ' : ''}${esc(a.activity)}${a.notes ? ' <small>— ' + esc(a.notes) + '</small>' : ''}</span>`).join('');
         return `<tr class="${rowClass(d)}"><td><b>${C.dayLabel(d.date)}</b> · ${C.DAY_NAMES[C.weekday(d.date)]}${badges(d)}</td>
           <td>${d.sales === null ? (d.status === 'missing' ? '<span class="muted">لم تُسحب</span>' : '—') : C.money(d.sales)}</td>
           <td class="wrap">${edit ? `<button class="dd" data-dd="acts" data-date="${d.date}">${chips || '<span class="muted">اختر الأنشطة</span>'} ▾</button>` : chips || '<span class="muted">—</span>'}</td>
+          <td class="wrap">${edit ? `<button class="dd" data-dd="hours" data-date="${d.date}">${hoursChips(r, d) || '<span class="muted">اكتب خطة الساعات</span>'} ▾</button>` : hoursChips(r, d) || '<span class="muted">—</span>'}</td>
           <td class="wrap">${edit ? `<button class="dd" data-dd="skus" data-date="${d.date}">${skuChips(r, d) || '<span class="muted">اختر الأصناف / ارفع شيت العروض</span>'} ▾</button>` : skuChips(r, d) || '<span class="muted">—</span>'}</td></tr>`;
       }).join('')}</tbody></table></div></section>`;
   }
@@ -1836,11 +1986,31 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     el.className = 'dropdown';
     document.body.appendChild(el);
     dd = { el, key: kind + date };
-    const rect = btn.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 16);
+    const rect = btn.getBoundingClientRect(), w = Math.min(kind === 'hours' ? 400 : 320, window.innerWidth - 16);
     el.style.width = w + 'px';
     el.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, rect.right - w)) + window.scrollX + 'px';
     el.style.top = rect.bottom + window.scrollY + 4 + 'px';
 
+    if (kind === 'hours') {
+      const plan = () => Object.assign({}, (state.hours || []).find(x => x.person === person && x.date === date)?.plan);
+      const used = [...new Set((state.hours || []).flatMap(x => Object.values(x.plan)).concat(C.ACTIVITIES))];
+      const cur = plan();
+      el.innerHTML = `<p class="hint">اكتب خطة كل ساعة بإيدك (أو اختار من الاقتراحات). بتتحفظ أول ما تنتقل للخانة اللي بعدها.</p>
+        <datalist id="hr-suggest">${used.map(u => `<option value="${esc(u)}">`).join('')}</datalist>
+        <div class="hours">${Array.from({ length: 24 }, (_, h) => { const k = String(h).padStart(2, '0'); return `<label><b>${C.hour12(k)}</b><input class="hr-in" data-h="${k}" list="hr-suggest" placeholder="…" value="${esc(cur[k] || '')}"></label>`; }).join('')}</div>
+        <button class="btn ghost" data-hr="clear">مسح كل الساعات</button>`;
+      const box = el.querySelector('.hours'); box.scrollTop = 8 * 34;
+      el.addEventListener('change', e => {
+        if (!e.target.matches('.hr-in')) return;
+        const next = plan(); next[e.target.dataset.h] = e.target.value;
+        addOps([{ t: 'hours', person, date, plan: next }]);
+      });
+      el.addEventListener('click', e => {
+        if (e.target.dataset.hr !== 'clear') return;
+        addOps([{ t: 'hours', person, date, plan: {} }]); el.querySelectorAll('.hr-in').forEach(i => { i.value = ''; });
+      });
+      return;
+    }
     if (kind === 'acts') {
       const mine = () => state.activities.filter(a => a.person === person && a.date === date);
       const paint = () => {
@@ -2339,6 +2509,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       state = Object.assign(C.emptyState(), arc.state); dirty = true; store.set('dirty', true); view.month = null; view.person = null; save(); render();
     },
     refresh: () => syncPublished(true),
+    channels: t => {
+      const items = allChannels(), cur = view.channels ? new Set(view.channels) : new Set(items.map(i => i.v));
+      window.Filters.popup(t, { items, allowed: cur, onChange: set => { view.channels = set.size === items.length ? null : [...set]; render(); window.Filters.close(); const b = document.querySelector('[data-act=channels]'); if (b) b.click(); } });
+    },
+    'channels-all': () => { view.channels = null; render(); },
     reset: () => { if (confirm('سيتم مسح كل البيانات الحالية. متأكد؟')) addOps([{ t: 'reset' }]); },
     sample: () => {
       view.month = null;
@@ -2356,7 +2531,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (d.tab) { view.tab = d.tab; render(); }
     else if (d.dd) openDropdown(t);
     else if (d.act === 'del-target') t.closest('tr').remove();
-    else if (d.act) actions[d.act](t);
+    else if (d.act) { const ro = ['xlsx', 'csv', 'share', 'xlsx-tab', 'xlsx-analytics'].includes(d.act); ro ? withFilter(() => actions[d.act](t)) : actions[d.act](t); }
     else if (d.person) { view.person = d.person; closeDropdown(); render(); }
     else if (d.mode) { view.mode = d.mode; render(); }
     else if (d.panel) { view.panel = d.panel; render(); }
