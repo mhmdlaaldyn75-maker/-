@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>لوحة التارجت والمبيعات</title>
 <style>
 :root{--navy:#0f2a47;--blue:#1d6fb8;--green:#15803d;--red:#b91c1c;--purple:#7c3aed;--orange:#f59e0b;--gray:#9ca3af;--bg:#eaeef4;--card:#fff;--line:#e3e8ef;--muted:#64748b;--ink:#12263f}
@@ -1509,6 +1510,27 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (pack.admin && pack.admin.hash) { adminCfg = pack.admin; store.set('adminCfg', adminCfg); }
     store.set('mapping', mapping); dirty = false; store.set('dirty', false); view.month = null; view.person = null; save();
   }
+  /** يجيب data.bin المنشور ويطبّقه. المشاهد (بدون تعديلات محلية) دايمًا بياخد المنشور لو اختلف. */
+  async function syncPublished(manual) {
+    if (!location.protocol.startsWith('http')) { if (manual) toast('التحديث التلقائي شغال على الموقع المنشور بس.', true); return; }
+    try {
+      const r = await fetch('data.bin?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      const { pack } = await C.readAny(window.JSZip, await r.arrayBuffer());
+      if (!pack) throw new Error('bad');
+      const pub = String(pack.state.meta.updatedAt || ''), mine = String(state.meta.updatedAt || '');
+      if (dirty) {
+        // الأدمن: لو المنشور وصل لنفس تعديلاته يبقى اترفع فعلًا
+        if (pub >= mine) { dirty = false; store.set('dirty', false); store.set('packId', pub); usePack(pack); render(); if (manual) toast('النسخة المنشورة مطابقة. تمام.'); }
+        else if (manual) toast('عندك تعديلات لسه ما اترفعتش على GitHub (المنشور أقدم).', true);
+      } else if (pub !== mine || latestMonth(pack.state) !== latestMonth(state)) {
+        if (latestMonth(pack.state) < today().slice(0, 7) && state.targets.length === 0) { if (manual) toast('النسخة المنشورة قديمة (شهر سابق).', true); return; }
+        usePack(pack); store.set('packId', pub); render(); toast('اتحدّثت البيانات من آخر نسخة منشورة.');
+      } else if (manual) toast('إنت على آخر نسخة.');
+      view.checked = new Date();
+    } catch (e) { if (manual) toast('تعذر الوصول لـ data.bin المنشور.', true); }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !dirty) syncPublished(false); });
   async function load() {
     state = Object.assign(C.emptyState(), store.get('state', {}));
     // نختار الأحدث بين localStorage و IndexedDB
@@ -1522,16 +1544,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       view.month = null; view.person = null;
       render(); toast(`بدأ شهر جديد: اتمسحت بيانات ${C.monthLabel(last)} وبدأنا من الأول. ارفع شيت التارجت.`);
     }
-    // لو الملف مرفوع على موقع وبجانبه data.bin أحدث، يُحمَّل تلقائيًا
-    if (location.protocol.startsWith('http')) {
-      try {
-        const r = await fetch('data.bin?t=' + Date.now(), { cache: 'no-store' });
-        if (r.ok) {
-          const { pack } = await C.readAny(window.JSZip, await r.arrayBuffer());
-          if (pack && !dirty && latestMonth(pack.state) >= today().slice(0, 7) && String(pack.state.meta.updatedAt) > String(state.meta.updatedAt || '')) usePack(pack);
-        }
-      } catch (e) { /* لا توجد حزمة منشورة */ }
-    }
+    await syncPublished(false);
     render();
   }
   function addOps(list) {
@@ -1617,6 +1630,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <label>إلى <select id="to">${days.map(d => `<option value="${d}" ${d === view.to ? 'selected' : ''}>${Number(d.slice(8))}</option>`).join('')}</select></label>
             <button class="btn ghost" data-act="csv">تصدير CSV</button>
             <button class="btn ghost" data-act="share">ملخص للواتساب</button>
+            <button class="btn ghost" data-act="refresh" title="يجيب آخر data.bin منشور">🔄 تحديث</button>
             <button class="btn ghost" data-act="print">طباعة / PDF</button>
           </div>
         </div>
@@ -1912,7 +1926,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   /* ============ لوحة الأدمن ============ */
   function adminBar() {
-    return `<div class="adminbar"><span>👤 وضع الأدمن${dirty ? ' — <b>فيه تعديلات لسه ما اتصدرتش في data.bin</b>' : ''}</span>
+    return `<div class="adminbar"><span>👤 وضع الأدمن${dirty ? ' — <b>فيه تعديلات لسه ما اترفعتش على GitHub (صدّر data.bin وارفعه)</b>' : ''}</span>
       <span><button class="btn ghost" data-act="toggle-panel">${view.showPanel ? 'إخفاء الإدارة' : 'إدارة البيانات'}</button>
       ${dirty ? '<button class="btn primary" data-act="pack">تصدير data.bin</button>' : ''}</span></div>`;
   }
@@ -2267,7 +2281,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   async function exportPack() {
     const custom = adminCfg !== window.ADMIN ? adminCfg : null;
     download('data.bin', await C.writePack(window.JSZip, state, mapping, custom), 'application/octet-stream');
-    dirty = false; store.set('dirty', false); render();
+    toast('اتصدّر data.bin. ارفعه على GitHub بنفس الاسم، وبعدها اضغط تحديث.');
+    render();
   }
 
   /* ============ التصدير والمشاركة ============ */
@@ -2323,6 +2338,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       if (!confirm(`هيتم استرجاع بيانات ${C.monthLabel(arc.month)} بدل البيانات الحالية. متأكد؟`)) return;
       state = Object.assign(C.emptyState(), arc.state); dirty = true; store.set('dirty', true); view.month = null; view.person = null; save(); render();
     },
+    refresh: () => syncPublished(true),
     reset: () => { if (confirm('سيتم مسح كل البيانات الحالية. متأكد؟')) addOps([{ t: 'reset' }]); },
     sample: () => {
       view.month = null;
