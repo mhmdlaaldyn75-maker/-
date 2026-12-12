@@ -63,7 +63,7 @@ small{font-size:.75em;color:var(--muted)}
 .kpi .t{color:var(--muted);font-size:.8rem;min-height:2.6em}
 .kpi .v{font-size:1.55rem;font-weight:700;line-height:1.4}
 .kpi .s{font-size:.76rem;color:var(--muted)}
-.pos{color:var(--green)}.neg{color:var(--red)}.pur{color:var(--purple)}.muted{color:var(--gray)}
+.pos{color:var(--green);font-weight:600}.neg{color:var(--red);font-weight:600}.pur{color:var(--purple)}.muted{color:var(--gray)}
 
 .progress .bar{position:relative;height:16px;border-radius:99px;background:#e8edf3;margin:18px 0 10px}
 .progress .fill{position:absolute;inset-block:0;right:0;border-radius:99px;background:linear-gradient(270deg,var(--blue),#2fa15f);transition:width .5s}
@@ -174,7 +174,7 @@ table.edit input{width:100%;min-width:90px}
 .btn.upload{background:#f59e0b;color:#3b2400}.uploads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.admin .uploads label.drop{padding:20px 14px;margin:0;gap:4px;align-items:center}.drop i{font-size:2rem;font-style:normal}.drop span{font-size:.8rem;color:var(--muted)}.drop em{font-style:normal;font-size:.82rem;color:var(--muted)}.drop em.done{color:var(--green);font-weight:700}.drop u{text-decoration:none;background:var(--blue);color:#fff;border-radius:9px;padding:6px 20px;margin-top:8px;font-weight:600}@media (max-width:760px){.uploads{grid-template-columns:1fr}}
 .now{border:2px solid #0f2a47}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.now h3{margin:0 0 6px}.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:.88rem}.line b{white-space:nowrap}.line.sub{color:var(--muted);font-size:.8rem}.gap{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:10px;padding:9px 12px;margin:6px 0;font-weight:700}.gap b{font-size:1.25rem;white-space:nowrap}.gap.good{background:#dcfce7;color:#15803d}.gap.late{background:#fee2e2;color:#b91c1c}.gap small{color:inherit}.advice{margin:12px 0 0;padding:10px 24px;background:#f4f7fb;border-radius:10px;font-size:.88rem}@media print{.cf,.fpop{display:none!important}}
 @media (max-width:900px){.three{grid-template-columns:1fr}}
-.cf{border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;padding:0 2px;font-size:.75rem}.cf:hover{opacity:1}.cf.on{opacity:1;color:#fff;background:#0f2a47;border-radius:4px}.fpop{position:absolute;z-index:60;background:#fff;color:#1b2430;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px;font-size:.84rem}.fsearch{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}.fbtns{display:flex;gap:6px;align-items:center;margin-bottom:6px}.fbtns button{border:1px solid var(--line);background:#f4f7fb;border-radius:8px;padding:3px 8px;cursor:pointer;font:inherit}.fcount{margin-inline-start:auto;color:var(--muted);font-size:.75rem}.flist{max-height:240px;overflow:auto}.fopt{display:flex;gap:6px;align-items:center;padding:3px 0}.fopt span{flex:1;overflow-wrap:anywhere}.fopt small{color:var(--muted)}.hours{max-height:300px;overflow:auto;margin:6px 0}.hours label{display:flex;gap:8px;align-items:center;padding:3px 0}.hours b{width:48px;direction:ltr;font-size:.8rem}.hours input{flex:1;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font:inherit}
+.cf{border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;padding:0 2px;font-size:.75rem}.cf:hover{opacity:1}.cf.on{opacity:1;color:#fff;background:#0f2a47;border-radius:4px}.fpop{position:absolute;z-index:60;background:#fff;color:#1b2430;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px;font-size:.84rem}.fsearch{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}.fbtns{display:flex;gap:6px;align-items:center;margin-bottom:6px}.fbtns button{border:1px solid var(--line);background:#f4f7fb;border-radius:8px;padding:3px 8px;cursor:pointer;font:inherit}.fcount{margin-inline-start:auto;color:var(--muted);font-size:.75rem}.flist{max-height:240px;overflow:auto}.fopt{display:flex;gap:6px;align-items:center;padding:3px 0}.fopt span{flex:1;overflow-wrap:anywhere}.fopt small{color:var(--muted)}.hours{max-height:300px;overflow:auto;margin:6px 0}.upload-line{margin:6px 0 10px}.hours label{display:flex;gap:8px;align-items:center;padding:3px 0}.hours b{width:48px;direction:ltr;font-size:.8rem}.hours input{flex:1;padding:5px 7px;border:1px solid var(--line);border-radius:7px;font:inherit}
 label.btn{cursor:pointer;margin:0}.offer-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.offer-tools .btn{font-size:.78rem;padding:5px 8px}.offer-tools p{width:100%;margin:0;font-size:.8rem}.modal .note label{margin:4px 0}.modal select,.modal input{max-width:100%}
 </style>
 </head>
@@ -209,6 +209,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const pad = n => String(n).padStart(2, '0');
   C.cairoToday = (now = new Date()) =>
     new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  C.cairoHour = (now = new Date()) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hourCycle: 'h23' }).format(now));
+  // الساعة من "2026-12-03 02:31:42" أو رقم إكسل (الكسر = جزء من اليوم)
+  C.parseHour = v => {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return v % 1 ? Math.min(23, Math.floor((v % 1) * 24 + 1e-9)) : null;
+    if (v instanceof Date) return v.getHours();
+    const m = String(v).match(/(\d{1,2}):(\d{2})/);
+    return m && +m[1] < 24 ? +m[1] : null;
+  };
   const toUTC = s => Date.parse(s + 'T00:00:00Z');
   C.addDays = (s, n) => new Date(toUTC(s) + n * 864e5).toISOString().slice(0, 10);
   C.weekday = s => new Date(toUTC(s)).getUTCDay();
@@ -227,7 +236,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   };
 
   /* ---------------- تنسيق الأرقام: لاتينية وبفاصلة آلاف ---------------- */
-  C.dec = (n, d = 2) => (n === null || n === undefined || !isFinite(n)) ? '—' : (Math.round(n * 10 ** d) / 10 ** d + 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
+  C.dec = (n, d = 0) => (n === null || n === undefined || !isFinite(n)) ? '—' : (Math.round(n * 10 ** d) / 10 ** d + 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
   C.num = n => (n === null || n === undefined || !isFinite(n)) ? '—' : (Math.round(n) + 0).toLocaleString('en-US');
   C.money = n => (n === null || n === undefined || !isFinite(n)) ? '—' : `${C.num(n)} ج.م`;
   C.pct = n => (n === null || n === undefined || !isFinite(n)) ? '—' : `${(n * 100).toFixed(1)}%`;
@@ -467,7 +476,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
     zip.file('xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${xml(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`);
     zip.file('xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
-    zip.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="166" formatCode="#,##0.00"/><numFmt numFmtId="164" formatCode="0.0%"/><numFmt numFmtId="165" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F2A47"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="7"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="3" applyNumberFormat="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="49" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/><xf numFmtId="166" applyNumberFormat="1"/></cellXfs></styleSheet>');
+    zip.file('xl/styles.xml', '<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="166" formatCode="#,##0"/><numFmt numFmtId="164" formatCode="0.0%"/><numFmt numFmtId="165" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F2A47"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="7"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="3" applyNumberFormat="1"/><xf numFmtId="164" applyNumberFormat="1"/><xf numFmtId="49" applyNumberFormat="1"/><xf numFmtId="165" applyNumberFormat="1"/><xf numFmtId="166" applyNumberFormat="1"/></cellXfs></styleSheet>');
     sheets.forEach((s, si) => {
       const cell = (v, r, c, type) => {
         const ref = colName(c) + (r + 1);
@@ -546,7 +555,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const num = (r, n) => { const v = C.parseNumber(get(r, n)); return Number.isFinite(v) ? v : 0; };
     const hasCost = col('purchase price (weighted average)') >= 0;
     const info = { total: 0, cancelled: 0, returned: 0, pending: 0, open: 0, bad: 0 };
-    const days = new Map(), lost = new Map(), pending = new Map(), cust = new Map();
+    const days = new Map(), lost = new Map(), pending = new Map(), cust = new Map(), hrs = new Map();
     const bump = (map, key, values) => { const v = map[key] || (map[key] = values.map(() => 0)); values.forEach((n, i) => { v[i] += n; }); };
     const slot = (map, key, make) => map.get(key) || map.set(key, make()).get(key);
     const blank = (date, channel, batch) => ({ date, person: '', channel, batch, sales: 0, margin: hasCost ? 0 : null, orders: 0, notes: '', x: { fees: 0, via: {}, gov: {}, rep: {}, pay: {}, cust: {} } });
@@ -585,6 +594,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       // الربحية = المبيعات − تكلفة الشراء + المصاريف الإدارية (تارجت الربحية "incl. admin")
       const margin = hasCost ? sales - num(r, 'purchase price (weighted average)') + fees : 0;
       if (delivered > today) { info.open++; return; }
+      const hr = C.parseHour(get(r, 'delivered date'));
+      if (hr !== null) {
+        const h = slot(hrs, ck, () => ({ channel, p: Array(24).fill(0), pm: Array(24).fill(0), t: Array(24).fill(0), tm: Array(24).fill(0) }));
+        // p = شكل اليوم من الأيام المكتملة، t = النهارده
+        const [s, m] = delivered === today ? [h.t, h.tm] : [h.p, h.pm];
+        s[hr] += sales; m[hr] += margin;
+      }
       const batch = (sched || delivered).slice(0, 7);
       const d = slot(days, [ck, delivered, batch].join('|'), () => blank(delivered, channel, batch));
       d.sales += sales; d.orders++;
@@ -628,8 +644,43 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .forEach(c => follow.push({ code: c.code, name: c.name, region: c.region, channel: c.channel, value: round(c.lost), n: c.n }));
     });
     const months = [...new Set(records.map(r => r.batch).concat([...lost.values()].map(l => l.batch)))];
-    const report = { day: today, months, lost: [...lost.values()], pending: [...pending.values()], follow, names };
+    const r2 = list => list.map(n => Math.round(n * 100) / 100);
+    const hours = [...hrs.values()].map(h => ({ channel: h.channel, p: r2(h.p), pm: r2(h.pm), t: r2(h.t), tm: r2(h.tm) }));
+    const report = { day: today, hours, months, lost: [...lost.values()], pending: [...pending.values()], follow, names };
     return { records, info, report };
+  };
+
+  /** شيت طلبات (حسب تاريخ الإنشاء): مبيعات كل ساعة لكل قناة، بعد استبعاد الملغي والمرتجع. لا يدخل في مبيعات الشهر. */
+  C.parseIntake = table => {
+    const h = C.headerRow(table);
+    if (h < 0) return null;
+    const heads = table[h].map(x => C.text(x).toLowerCase());
+    const col = n => heads.indexOf(n);
+    if (['order status', 'creation date', 'channel name', 'net sales after cashback'].some(n => col(n) < 0)) return null;
+    const get = (r, n) => col(n) < 0 ? '' : r[col(n)];
+    const num = (r, n) => { const v = C.parseNumber(get(r, n)); return Number.isFinite(v) ? v : 0; };
+    const hasCost = col('purchase price (weighted average)') >= 0;
+    const info = { total: 0, cancelled: 0, returned: 0, used: 0, bad: 0 };
+    const days = {};
+    table.slice(h + 1).forEach(r => {
+      if (r.every(isBlank)) return;
+      info.total++;
+      const status = C.text(get(r, 'order status')).toLowerCase(), channel = C.text(get(r, 'channel name'));
+      if (status.includes('cancel')) { info.cancelled++; return; }
+      if (status.includes('return')) { info.returned++; return; }
+      const date = C.parseDate(get(r, 'creation date')), hr = C.parseHour(get(r, 'creation date'));
+      if (!date || hr === null || !channel) { info.bad++; return; }
+      const sales = num(r, 'net sales after cashback');
+      const margin = hasCost ? sales - num(r, 'purchase price (weighted average)') + num(r, 'admin fees') : 0;
+      const list = days[date] || (days[date] = new Map());
+      const k = C.channelKey(channel);
+      const e = list.get(k) || list.set(k, { channel, s: Array(24).fill(0), m: Array(24).fill(0), n: Array(24).fill(0) }).get(k);
+      e.s[hr] += sales; e.m[hr] += margin; e.n[hr]++; info.used++;
+    });
+    const r2 = a => a.map(n => Math.round(n * 100) / 100);
+    const out = {};
+    Object.keys(days).sort().forEach(d => { out[d] = [...days[d].values()].map(e => ({ channel: e.channel, s: r2(e.s), m: r2(e.m), n: e.n })); });
+    return { days: out, info };
   };
 
   /* ---------------- ربط الأعمدة ---------------- */
@@ -777,8 +828,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   };
 
   /* ---------------- حالة البيانات والدمج ---------------- */
-  C.emptyState = () => ({ targets: [], pulls: [], activities: [], products: [], catalog: [], hours: [], report: null, offers: [], offerList: [], changelog: [], meta: { updatedAt: null, demo: false, issues: [] } });
-  C.DATA_FILES = ['targets', 'pulls', 'activities', 'products', 'catalog', 'hours', 'report', 'offers', 'offerList', 'changelog', 'meta'];
+  C.emptyState = () => ({ targets: [], pulls: [], activities: [], products: [], catalog: [], hours: [], intake: {}, report: null, offers: [], offerList: [], changelog: [], meta: { updatedAt: null, demo: false, issues: [] } });
+  C.DATA_FILES = ['targets', 'pulls', 'activities', 'products', 'catalog', 'hours', 'intake', 'report', 'offers', 'offerList', 'changelog', 'meta'];
   const by = (...keys) => (a, b) => { for (const k of keys) { const r = String(a[k]).localeCompare(String(b[k]), 'ar'); if (r) return r; } return 0; };
   const log = (state, entry, at) => state.changelog.push(Object.assign({ at }, entry));
   const FIELD = { sales: 'المبيعات', margin: 'الربحية', orders: 'الأوردرات', target_sales: 'تارجت المبيعات', target_margin: 'تارجت الربحية', working_days: 'أيام التارجت' };
@@ -898,6 +949,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     } else if (op.t === 'acts') {
       state.activities = state.activities.filter(a => !same(a, op))
         .concat(op.rows.map(r => Object.assign({ date: op.date, person: op.person }, r))).sort(by('date', 'person'));
+    } else if (op.t === 'intake') {
+      // آخر 14 يوم بس (كل يوم بيحل محل نفسه)
+      const all = Object.assign({}, state.intake || {}, op.days);
+      state.intake = {};
+      Object.keys(all).sort().slice(-14).forEach(d => { state.intake[d] = all[d]; });
     } else if (op.t === 'hours') {
       // خطة الساعات: { '08': 'نص' } — الساعات الفاضية تتشال
       const plan = {};
@@ -1555,12 +1611,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const list = tables(state, r, view.from, view.to).concat(catalogTables(state)).filter(t => t.rows.length);
     if (!list.length) return '';
     const t = list.find(x => x.id === view.tab) || list[0];
-    const cell = (v, type) => type === 't' ? `<td class="${String(v).length > 28 ? 'wrap' : ''}">${esc(v) || '—'}</td>`
-      : type === 'p' ? `<td><bdi dir="ltr">${C.pct(v)}</bdi></td>` : type === 's' ? `<td>${share(v, 1)}</td>` : `<td>${v === null ? '—' : `<bdi dir="ltr">${C.dec(v)}</bdi>`}</td>`;
+    const cell = (v, type, head) => type === 't' ? `<td class="${String(v).length > 28 ? 'wrap' : ''}">${esc(v) || '—'}</td>`
+      : type === 'p' ? `<td><bdi dir="ltr">${C.pct(v)}</bdi></td>` : type === 's' ? `<td>${share(v, 1)}</td>` : `<td>${v === null ? '—' : `<bdi dir="ltr">${C.dec(v, String(head).includes('المخزون') ? 1 : 0)}</bdi>`}</td>`;
     return `<section class="card"><div class="head"><h2>تحليلات</h2><div class="seg">${list.map(x => `<button class="${x.id === t.id ? 'on' : ''}" data-tab="${x.id}">${x.title}</button>`).join('')}</div>
       <span><button class="btn green" data-act="xlsx-tab" data-id="${t.id}">⬇ Excel للجدول ده</button> <button class="btn ghost" data-act="xlsx-analytics">⬇ كل التحليلات Excel</button></span></div>
       ${stale ? '<p class="neg">⚠ الكتالوج المحفوظ قديم (التكلفة من عمود Front Margin). ارفع تقرير المنتجات تاني عشان التكلفة والمخزون يتصلحوا.</p>' : ''}${t.note ? `<p class="hint">${esc(t.note)}</p>` : ''}
-      <div class="scroll tall"><table><thead><tr>${t.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rows.slice(0, 200).map(row => `<tr>${row.map((v, i) => cell(v, t.types[i])).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+      <div class="scroll tall"><table><thead><tr>${t.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rows.slice(0, 200).map(row => `<tr>${row.map((v, i) => cell(v, t.types[i], t.head[i])).join('')}</tr>`).join('')}</tbody></table></div></section>`;
   }
   function hoursSheet(state, v) {
     const people = v.person ? [v.person] : C.peopleOf(state, v.month).map(p => p.person);
@@ -1571,17 +1627,89 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     });
     return rows.length ? [{ name: 'خطة الساعات', rtl: true, columns: [{ header: 'التاريخ', type: 'date', width: 13 }, { header: 'المسؤول', type: 'text', width: 18 }, { header: 'الساعة', type: 'text', width: 10 }, { header: 'الخطة', type: 'text', width: 60 }], rows }] : [];
   }
+  /* ---------------- تارجت كل ساعة (النهارده) ---------------- */
+  function hourly(state, r, day, nowHour) {
+    if (!r.isToday) return null;
+    const names = namesOf(r), mine = ch => names.includes(C.ownerOf(state, ch, r.month));
+    const sum = () => Array(24).fill(0), P = sum(), PM = sum(), T = sum(), TM = sum();
+    const intake = state.intake || {}, rep = !!intake[day];
+    // المحقق = طلبات اتعملت النهارده (من شيت حسب تاريخ الإنشاء)
+    (intake[day] || []).forEach(e => { if (mine(e.channel)) for (let i = 0; i < 24; i++) { T[i] += e.s[i]; TM[i] += e.m[i]; } });
+    // الأوزان: أيام اتعملت كاملة (قبل النهارده) من نفس الشيتات، وإلا حركة التسليم من تقرير الشهر
+    let source = 'intake';
+    Object.keys(intake).filter(d => d < day).forEach(d => intake[d].forEach(e => { if (mine(e.channel)) for (let i = 0; i < 24; i++) { P[i] += e.s[i]; PM[i] += e.m[i]; } }));
+    if (!P.some(x => x > 0)) {
+      source = 'report';
+      ((state.report && state.report.hours) || []).forEach(h => { if (mine(h.channel)) for (let i = 0; i < 24; i++) { P[i] += h.p[i]; PM[i] += h.pm[i]; } });
+    }
+    const total = P.reduce((s, x) => s + x, 0), totalM = PM.reduce((s, x) => s + x, 0);
+    const even = !(total > 0);
+    // وزن كل ساعة = نسبة مبيعاتها من يوم عادي (من الأيام اللي فاتت). لو مفيش، يتوزع بالتساوي
+    const w = P.map(x => even ? 1 / 24 : x / total), wm = PM.map((x, k) => totalM > 0 ? x / totalM : w[k]);
+    const work = r.todayTarget > 0, tgt = work ? r.todayTarget : 0, tgtM = work ? r.todayTargetMargin : 0;
+    const rows = []; let cb = 0, cbm = 0, ca = 0, cam = 0;
+    const planOf = name => ((state.hours || []).find(x => x.person === name && x.date === day) || {}).plan || {};
+    for (let i = 0; i < 24; i++) {
+      const key = String(i).padStart(2, '0');
+      const b = tgt * w[i], bm = tgtM * wm[i];
+      cb += b; cbm += bm; ca += T[i]; cam += TM[i];
+      rows.push({ i, key, w: w[i], b, bm, a: T[i], am: TM[i], cb, cbm, ca, cam, plan: names.map(nm => planOf(nm)[key]).filter(Boolean).join(' · ') });
+    }
+    // التعويض: الفرق المتراكم لحد آخر ساعة خلصت يتوزع على الساعات الجاية بنسبة وزنها
+    const done = rows.filter(x => x.i < nowHour), last = done[done.length - 1];
+    const gap = rep && last ? last.cb - last.ca : 0, gapM = rep && last ? last.cbm - last.cam : 0;
+    const future = rows.filter(x => x.i >= nowHour), fw = future.reduce((s, x) => s + x.w, 0) || 1;
+    rows.forEach(x => {
+      x.state = !work ? 'off' : x.i < nowHour ? 'past' : x.i === nowHour ? 'now' : 'next';
+      if (x.i >= nowHour) { x.need = x.b + (gap > 0 ? gap * x.w / fw : 0); x.needM = x.bm + (gapM > 0 ? gapM * x.w / fw : 0); }
+    });
+    return { rows, even, source, work, rep, gap, gapM, nowHour, tgt, tgtM };
+  }
+  function actionText(x, h) {
+    if (x.state === 'off') return '—';
+    if (x.state === 'past') {
+      const d = x.a - x.b, dm = x.am - x.bm;
+      if (!h.rep || (!x.b && !x.a)) return '—';
+      return d >= 0 && dm >= 0 ? '✔ على التارجت' : `${d < 0 ? 'متأخر مبيعات ' + C.num(-d) : ''}${d < 0 && dm < 0 ? ' · ' : ''}${dm < 0 ? 'متأخر ربحية ' + C.num(-dm) : ''}`;
+    }
+    const tips = [];
+    if (h.gap > 0) tips.push(`عوّض ${C.num(h.gap)} متأخرات`);
+    const rate = x.need ? x.needM / x.need : 0;
+    if (x.need && rate) tips.push(`ربحية مطلوبة ${C.pct(rate)} من المبيعات: ركّز على أصناف هامشها أعلى`);
+    if (x.state === 'now') tips.unshift('الساعة دي دلوقتي');
+    return tips.join(' · ') || 'على الخطة';
+  }
+  function hourlyTable(state, r, day) {
+    const h = hourly(state, r, day, C.cairoHour());
+    if (!h) return '';
+    const admin = window.__isAdmin && window.__isAdmin();
+    const cell = (v, bad) => `<td class="${bad === true ? 'neg' : bad === false ? 'pos' : ''}"><bdi dir="ltr">${C.dec(v)}</bdi></td>`;
+    const body = h.rows.filter(x => x.w >= 0.005 || x.plan || x.a || x.state === 'now').map(x => {
+      const dc = x.ca - x.cb, dm = x.cam - x.cbm, show = h.rep && (x.state === 'past' || x.state === 'now');
+      return `<tr class="${x.state === 'now' ? 'hl' : ''}"><td><b>${C.hour12(x.key)}</b>${x.state === 'now' ? ' <span class="badge">الآن</span>' : ''}</td>
+        <td><bdi dir="ltr">${C.pct(x.w)}</bdi></td>${cell(x.b)}${cell(x.bm)}
+        ${show ? cell(x.a, x.b > 0 ? x.a < x.b : null) + cell(x.am, x.bm > 0 ? x.am < x.bm : null) + cell(dc, dc < 0) + cell(dm, dm < 0) : '<td>—</td><td>—</td><td>—</td><td>—</td>'}
+        ${x.need !== undefined ? cell(x.need) + cell(x.needM) : '<td>—</td><td>—</td>'}
+        <td class="wrap">${esc(actionText(x, h))}</td><td class="wrap">${esc(x.plan) || '<span class="muted">—</span>'}</td></tr>`;
+    }).join('');
+    return `<section class="card"><div class="head"><h2>تارجت كل ساعة — ${C.dayLabel(day)}</h2>
+      <span class="hint">${h.work ? `تارجت النهارده ${C.money(h.tgt)} مبيعات و${C.money(h.tgtM)} ربحية` : 'النهارده ليس يوم تارجت'} · ${h.even ? 'موزّع بالتساوي (لسه مفيش بيانات ساعات)' : h.source === 'intake' ? 'توزيع الساعات حسب شيتات الأيام اللي فاتت' : 'توزيع الساعات حسب ساعات التسليم (ارفع شيتات أيام كاملة لتحسينه)'} · المحقق = طلبات اتعملت النهارده بعد استبعاد الملغي والمرتجع${h.rep ? '' : ' · ⚠ لسه ما اترفعش شيت النهارده'}</span>
+      </div>
+      ${admin ? `<div class="upload-line"><label class="btn primary">⬆ ارفع شيت طلبات النهارده (حسب تاريخ الإنشاء)<input type="file" class="intake-file" accept=".xlsx,.csv" hidden></label> <span class="hint">للجدول ده بس، ما بيغيّرش مبيعات الشهر. ممكن ترفع أكتر من مرة في اليوم، والأحدث بيحل محل القديم.</span></div>` : ''}
+      <div class="scroll tall"><table><thead><tr><th>الساعة</th><th>حصة الساعة من اليوم</th><th>تارجت المبيعات</th><th>تارجت الربحية</th><th>المحقق مبيعات (طلبات)</th><th>المحقق ربحية (طلبات)</th><th>فرق المبيعات التراكمي</th><th>فرق الربحية التراكمي</th><th>المطلوب بعد التعويض (مبيعات)</th><th>المطلوب بعد التعويض (ربحية)</th><th>الإجراء</th><th>الخطة المكتوبة</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+  }
   function exportSheets(state, v, only) {
     const people = v.person ? [v.person] : C.peopleOf(state, v.month).map(p => p.person);
     const res = people.map(p => C.compute(state, p, v.month, C.cairoToday())).filter(Boolean);
     if (!res.length) return [];
     const r = v.person ? res[0] : C.combine(res);
     const type = { t: 'text', i: 'int', p: 'pct', s: 'pct' }, decHeads = ['سعر الكرتونة', 'التكلفة', 'المخزون (كرتونة)'];
-    const extra = only ? [] : hoursSheet(state, v);
+    const hh = only ? null : hourly(state, r, C.cairoToday(), C.cairoHour());
+    const extra = (only ? [] : hoursSheet(state, v)).concat(hh && hh.rows.length ? [{ name: 'تارجت الساعات', rtl: true, columns: ['الساعة', 'حصة الساعة من اليوم', 'تارجت المبيعات', 'تارجت الربحية', 'المحقق مبيعات', 'المحقق ربحية', 'المطلوب بعد التعويض مبيعات', 'المطلوب بعد التعويض ربحية'].map((header, k) => ({ header, type: k === 0 ? 'text' : k === 1 ? 'pct' : 'dec', width: 16 })), rows: hh.rows.map(x => [C.hour12(x.key), x.w, x.b, x.bm, x.a, x.am, x.need === undefined ? null : x.need, x.needM === undefined ? null : x.needM]) }] : []);
     return extra.concat(tables(state, r, v.from, v.to).concat(catalogTables(state)).filter(t => t.rows.length && (!only || t.id === only))
       .map(t => ({ name: t.title, rtl: true, columns: t.head.map((h, i) => ({ header: h, type: decHeads.includes(h) ? 'dec' : type[t.types[i]], width: i < 2 ? 26 : 16 })), rows: t.rows })));
   }
-  window.Views = { today, analytics, exportSheets };
+  window.Views = { today, analytics, exportSheets, hourlyTable };
 })();
 
 </script>
@@ -1745,6 +1873,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
   // كل العرض والتصدير بيشتغل على البيانات بعد الفلتر؛ التعديل بيفضل على البيانات الكاملة
   function withFilter(fn) { const full = state; fullState = full; state = filteredState(full); try { return fn(); } finally { state = full; fullState = null; } }
+  window.__isAdmin = () => admin;
   function render() { withFilter(renderView); if (window.Filters) window.Filters.enhance(document.getElementById('app')); }
   function channelNote() {
     if (!view.channels) return '';
@@ -1794,6 +1923,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <div class="legend"><i class="c-soft"></i>المبيعات (محور يمين)<i class="c-margin"></i>الربحية (محور يسار)<i class="c-mline"></i>تارجت الربحية اليومي ${C.money(r.dailyMargin)}</div></div>
             <div class="chart" id="chart2"></div></section>
           <div class="two">${changelog()}${checksPanel()}</div>
+          ${V.hourlyTable(state, r, today())}
         </main>`}
       <div id="tip" class="tip" hidden></div>`;
     if (people.length) drawCharts(r);
@@ -1952,12 +2082,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const upto = days;
     const sum = k => upto.reduce((s, d) => s + (d[k] || 0), 0);
     const n = v => v === null ? '—' : `<bdi dir="ltr">${C.dec(v)}</bdi>`, cnt = v => v === null ? '—' : `<bdi dir="ltr">${C.num(v)}</bdi>`;
-    const diff = v => v === null ? '—' : `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '▲' : '▼'} ${C.dec(Math.abs(v))}</span>`;
+    // أخضر لو حقق التارجت أو أعلى، وأحمر لو واقع عنه
+    const col = (html, v, t) => v === null || v === undefined || t === null || t === undefined || !(t > 0) ? html : `<span class="${v >= t ? 'pos' : 'neg'}">${html}</span>`;
+    const diff = v => v === null ?  '—' : `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '▲' : '▼'} ${C.dec(Math.abs(v))}</span>`;
     return `<section class="card"><div class="head"><h2>تفاصيل الأيام</h2><span class="hint">الجمعة تُحسب مبيعات ولا تُحسب يومًا من أيام التارجت</span><button class="btn ghost" data-act="xlsx">تصدير Excel</button></div>
       <div class="scroll"><table class="days"><thead><tr><th>التاريخ</th><th>اليوم</th><th>مبيعات اليوم</th><th>التارجت اليومي</th><th>الفرق</th><th>التارجت التراكمي</th><th>المحقق التراكمي</th><th>نسبة الإنجاز</th><th>الربحية</th><th>تارجت الربحية اليومي</th><th>فرق الربحية</th><th>إنجاز الربحية</th><th>الفاضل</th><th>الأوردرات</th><th>العملاء</th><th>الأنشطة</th><th>أصناف العروض</th></tr></thead><tbody>
       ${days.map(d => `<tr class="${rowClass(d)}"><td>${C.dayLabel(d.date)}</td><td>${C.DAY_NAMES[C.weekday(d.date)]}${badges(d)}</td>
-        <td><b>${d.status === 'missing' ? '<span class="muted">لم تُسحب</span>' : n(d.sales)}</b></td><td>${n(d.target)}</td><td>${diff(d.diff)}</td><td>${n(d.cumTarget)}</td><td>${n(d.cumSales)}</td><td>${C.pct(d.progress)}</td>
-        <td>${n(d.margin)}</td><td>${n(d.targetMargin)}</td><td>${diff(d.marginDiff)}</td><td>${C.pct(d.marginProgress)}</td><td>${d.remaining !== null && d.remaining < 0 ? `<span class="pos">تجاوز ${C.dec(-d.remaining)}</span>` : n(d.remaining)}</td>
+        <td><b>${d.status === 'missing' ? '<span class="muted">لم تُسحب</span>' : col(n(d.sales), d.sales, d.target)}</b></td><td>${n(d.target)}</td><td>${diff(d.diff)}</td><td>${n(d.cumTarget)}</td><td>${col(n(d.cumSales), d.cumSales, d.cumTarget)}</td><td>${col(C.pct(d.progress), d.progress, d.progress === null ? null : 1)}</td>
+        <td>${col(n(d.margin), d.margin, d.targetMargin)}</td><td>${n(d.targetMargin)}</td><td>${diff(d.marginDiff)}</td><td>${col(C.pct(d.marginProgress), d.marginProgress, d.marginProgress === null ? null : 1)}</td><td>${d.remaining !== null && d.remaining < 0 ? `<span class="pos">تجاوز ${C.dec(-d.remaining)}</span>` : n(d.remaining)}</td>
         <td>${cnt(d.orders === undefined ? null : d.orders)}</td><td>${cnt(d.clients === undefined ? null : d.clients)}</td>
         <td>${d.activities.length ? `<span title="${esc(d.activities.map(a => a.activity).join('، '))}">${d.activities.length} نشاط</span>` : '—'}</td><td>${d.skus.length || '—'}</td></tr>`).join('')}
       </tbody><tfoot><tr><td colspan="2">الإجمالي حتى ${last ? C.dayLabel(last.date) : '—'}</td><td>${n(sum('sales'))}</td><td>${n(sum('target'))}</td><td>${diff(upto.some(d => d.diff !== null) ? sum('diff') : null)}</td><td>${n(last ? last.cumTarget : null)}</td><td>${n(last ? last.cumSales : null)}</td><td>${C.pct(sum('target') ? sum('sales') / sum('target') : null)}</td><td>${n(sum('margin'))}</td><td>${n(sum('targetMargin'))}</td><td>${diff(upto.some(d => d.marginDiff !== null) ? sum('marginDiff') : null)}</td><td>${C.pct(sum('targetMargin') ? sum('margin') / sum('targetMargin') : null)}</td><td>${n(last ? last.remaining : null)}</td><td>${cnt(sum('orders'))}</td><td>—</td><td>${upto.reduce((s, d) => s + d.activities.length, 0)} نشاط</td><td>${upto.reduce((s, d) => s + d.skus.length, 0)}</td></tr></tfoot></table></div></section>`;
@@ -2521,6 +2653,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       state.meta.demo = true; save(); render();
     },
   };
+  document.addEventListener('change', async e => {
+    if (!e.target.matches('.intake-file')) return;
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file || !admin) return;
+    try {
+      const res = await C.readAny(window.JSZip, await file.arrayBuffer());
+      const parsed = res.table && C.parseIntake(res.table);
+      if (!parsed || !parsed.info.used) throw new Error('الشيت لازم يكون تقرير طلبات فيه Order Status و Creation Date و Channel Name و Net Sales After Cashback.');
+      addOps([{ t: 'intake', days: parsed.days }]);
+      const d = Object.keys(parsed.days).pop(), n = parsed.info;
+      toast(`تم: ${C.num(n.used)} طلب ليوم ${C.dayLabel(d)} · مستبعد ملغي ${n.cancelled} ومرتجع ${n.returned}${n.bad ? ` · صفوف مرفوضة ${n.bad}` : ''}`);
+    } catch (err) { toast(err.message, true); }
+  });
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tab],[data-dd],[data-act],[data-person],[data-mode],[data-panel],[data-export],[data-tip]');
     if (dd && !dd.el.contains(e.target) && !(t && t.dataset.dd)) closeDropdown();
