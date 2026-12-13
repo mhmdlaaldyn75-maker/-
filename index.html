@@ -567,7 +567,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const sched = C.parseDate(get(r, 'delivery date'));
       const delivered = isBlank(get(r, 'delivered date')) ? null : C.parseDate(get(r, 'delivered date'));
       const ck = C.channelKey(channel);
-      const who = code && channel ? slot(cust, ck + '|' + code, () => ({ code, channel, name: str(r, 'customer name'), region: str(r, 'region'), delivered: 0, lost: 0, n: 0 })) : null;
+      const who = code && channel ? slot(cust, ck + '|' + code, () => ({ code, channel, name: str(r, 'customer name'), region: str(r, 'region'), delivered: 0, can: 0, ret: 0, nCan: 0, nRet: 0 })) : null;
       const cancelled = status.includes('cancel'), returned = status.includes('return');
       if (cancelled || returned) {
         info[cancelled ? 'cancelled' : 'returned']++;
@@ -578,7 +578,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         const side = cancelled ? l.can : l.ret;
         side[0]++; side[1] += value;
         bump(l.gov, str(r, 'governorate') || '—', [1, value]);
-        if (who) { who.lost += value; who.n++; }
+        if (who) { if (cancelled) { who.can += value; who.nCan++; } else { who.ret += value; who.nRet++; } }
         return;
       }
       // تاريخ البيع = تاريخ التسليم الفعلي (بدون الوقت)
@@ -640,14 +640,31 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const names = {}, follow = [];
     Object.values(byChannel).forEach(list => {
       list.slice().sort((x, y) => y.delivered - x.delivered).slice(0, 60).forEach(c => { names[c.code] = [c.name, c.region]; });
-      list.filter(c => !c.delivered && c.lost > 0).sort((x, y) => y.lost - x.lost).slice(0, 60)
-        .forEach(c => follow.push({ code: c.code, name: c.name, region: c.region, channel: c.channel, value: round(c.lost), n: c.n }));
+      list.filter(c => !c.delivered && (c.can + c.ret) > 0).sort((x, y) => (y.can + y.ret) - (x.can + x.ret)).slice(0, 60)
+        .forEach(c => follow.push({ code: c.code, name: c.name, region: c.region, channel: c.channel, can: round(c.can), ret: round(c.ret), nCan: c.nCan, nRet: c.nRet }));
     });
     const months = [...new Set(records.map(r => r.batch).concat([...lost.values()].map(l => l.batch)))];
     const r2 = list => list.map(n => Math.round(n * 100) / 100);
     const hours = [...hrs.values()].map(h => ({ channel: h.channel, p: r2(h.p), pm: r2(h.pm), t: r2(h.t), tm: r2(h.tm) }));
     const report = { day: today, hours, months, lost: [...lost.values()], pending: [...pending.values()], follow, names };
     return { records, info, report };
+  };
+
+  /** تقرير أداء المنتجات: #, Name, Orders, Cases, Gross Sales, Profit, Pre Promo, Post Promo */
+  C.parsePerf = table => {
+    const h = table.findIndex(r => { const t = r.map(x => C.text(x).toLowerCase()); return t.includes('orders') && t.includes('cases') && t.includes('gross sales'); });
+    if (h < 0) return null;
+    const heads = table[h].map(x => C.text(x).toLowerCase()), at = n => heads.indexOf(n);
+    const sku = Math.max(at('#'), at('sku code'), at('sku'));
+    if (sku < 0 && at('#') < 0) return null;
+    const num = (r, n) => { const v = C.parseNumber(r[at(n)]); return Number.isFinite(v) ? v : 0; };
+    const rows = [];
+    table.slice(h + 1).forEach(r => {
+      const code = C.text(r[at('#') >= 0 ? at('#') : sku]);
+      if (!code) return;
+      rows.push({ sku: code, name: C.text(r[at('name')]), orders: num(r, 'orders'), cases: Math.round(num(r, 'cases') * 100) / 100, sales: Math.round(num(r, 'gross sales')), profit: Math.round(num(r, 'profit')), pre: num(r, 'pre promo'), post: num(r, 'post promo') });
+    });
+    return rows.length ? rows : null;
   };
 
   /** شيت طلبات (حسب تاريخ الإنشاء): مبيعات كل ساعة لكل قناة، بعد استبعاد الملغي والمرتجع. لا يدخل في مبيعات الشهر. */
@@ -828,8 +845,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   };
 
   /* ---------------- حالة البيانات والدمج ---------------- */
-  C.emptyState = () => ({ targets: [], pulls: [], activities: [], products: [], catalog: [], hours: [], intake: {}, report: null, offers: [], offerList: [], changelog: [], meta: { updatedAt: null, demo: false, issues: [] } });
-  C.DATA_FILES = ['targets', 'pulls', 'activities', 'products', 'catalog', 'hours', 'intake', 'report', 'offers', 'offerList', 'changelog', 'meta'];
+  C.emptyState = () => ({ targets: [], pulls: [], activities: [], products: [], catalog: [], perf: null, hours: [], intake: {}, report: null, offers: [], offerList: [], changelog: [], meta: { updatedAt: null, demo: false, issues: [] } });
+  C.DATA_FILES = ['targets', 'pulls', 'activities', 'products', 'catalog', 'perf', 'hours', 'intake', 'report', 'offers', 'offerList', 'changelog', 'meta'];
   const by = (...keys) => (a, b) => { for (const k of keys) { const r = String(a[k]).localeCompare(String(b[k]), 'ar'); if (r) return r; } return 0; };
   const log = (state, entry, at) => state.changelog.push(Object.assign({ at }, entry));
   const FIELD = { sales: 'المبيعات', margin: 'الربحية', orders: 'الأوردرات', target_sales: 'تارجت المبيعات', target_margin: 'تارجت الربحية', working_days: 'أيام التارجت' };
@@ -949,6 +966,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     } else if (op.t === 'acts') {
       state.activities = state.activities.filter(a => !same(a, op))
         .concat(op.rows.map(r => Object.assign({ date: op.date, person: op.person }, r))).sort(by('date', 'person'));
+    } else if (op.t === 'perf') {
+      state.perf = { at: op.at || new Date().toISOString(), rows: op.rows };
     } else if (op.t === 'intake') {
       // آخر 14 يوم بس (كل يوم بيحل محل نفسه)
       const all = Object.assign({}, state.intake || {}, op.days);
@@ -1590,18 +1609,37 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         'الطلبات التي سجلها مندوب أو تلي سيلز فقط.'),
       tab('cust', 'أكبر العملاء', ['كود العميل', 'الاسم', 'المنطقة', 'المبيعات', 'الطلبات'], ['t', 't', 't', 'i', 'i'],
         byValue(d.cust).slice(0, 50).map(([k, v]) => [k, (names[k] || [''])[0], (names[k] || ['', ''])[1], v[0], v[1]])),
-      tab('follow', 'متابعة العملاء', ['كود العميل', 'الاسم', 'المنطقة', 'القناة', 'قيمة الملغي والمرتجع', 'عدد الطلبات'], ['t', 't', 't', 't', 'i', 'i'],
-        d.follow.map(f => [f.code, f.name, f.region, f.channel, f.value, f.n]), 'عملاء لهم إلغاء أو مرتجع ولم يستلموا أي طلب في التقرير. (للشهر كله، لا يتأثر بالفترة)'),
+      tab('follow', 'متابعة العملاء', ['كود العميل', 'الاسم', 'المنطقة', 'القناة', 'قيمة الملغي', 'عدد الملغي', 'قيمة المرتجع', 'عدد المرتجع'], ['t', 't', 't', 't', 'i', 'i', 'i', 'i'],
+        d.follow.map(f => [f.code, f.name, f.region, f.channel, f.can === undefined ? f.value : f.can, f.nCan === undefined ? f.n : f.nCan, f.ret || 0, f.nRet || 0]), 'عملاء لهم إلغاء أو مرتجع ولم يستلموا أي طلب في التقرير. (للشهر كله، لا يتأثر بالفترة)'),
       tab('pay', 'الدفع', dimHead('طريقة الدفع'), dimTypes, dim(d.pay)),
     ];
   }
   function catalogTables(state) {
     const items = (state.catalog || []).filter(p => p.status === 'Active' && p.price > 0 && p.cost > 0);
+    const FLOOR = 0.05;
+    const perf = new Map(((state.perf && state.perf.rows) || []).map(x => [x.sku, x]));
+    // مقترح عروض: أصناف عليها طلب فعلي ومخزونها كويس، وأقصى خصم آمن يسيب الهامش ≥ 5%
+    const picks = perf.size ? items.map(p => {
+      const s = perf.get(p.sku);
+      if (!s || !(s.orders > 0) || !(p.stock >= 5)) return null;
+      const maxD = 1 - p.cost / ((1 - FLOOR) * p.price);
+      if (maxD < 0.01 || (s.cases > 0 && p.stock < s.cases)) return null; // المخزون لازم يغطي على الأقل اللي اتباع في الشيت
+      const d = Math.floor(Math.min(maxD, 0.08) * 200) / 200;
+      const offer = Math.max(Math.round(p.price * (1 - d)), Math.ceil(p.cost / (1 - FLOOR)));
+      const after = (offer - p.cost) / offer, cover = s.cases > 0 ? p.stock / s.cases : null;
+      return { p, s, maxD, d: 1 - offer / p.price, offer, after, cover, score: s.orders * (1 - offer / p.price),
+        why: `طلب فعلي ${s.orders} أوردر / ${Math.round(s.cases)} كرتونة${cover ? ` · المخزون يغطي ${(+cover.toFixed(1))} أضعاف المباع في الشيت` : ''} · الهامش بعد العرض ${C.pct(after)}` };
+    }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 80) : [];
     const rate = p => (p.price - p.cost) / p.price;
     const row = p => [p.sku, p.name, p.category, p.price, p.cost, rate(p), p.stock];
     const head = ['الكود', 'الصنف', 'التصنيف', 'سعر الكرتونة', 'التكلفة', 'الهامش', 'المخزون (كرتونة)'], types = ['t', 't', 't', 'i', 'i', 'p', 'i'];
     return [
-      { id: 'offers', title: 'اقتراح أصناف للعروض', head, types, note: 'أصناف نشطة مخزونها 5 كراتين فأكثر، الأعلى هامشًا (بين 8% و40% لاستبعاد أخطاء الأسعار). تقدر تعمل عليها خصم وتفضل رابح.',
+      picks.length ? { id: 'offers', title: 'اقتراح أصناف للعروض', upload: true,
+        head: ['الكود', 'الصنف', 'أوردرات', 'كراتين مباعة', 'المبيعات', 'هامش فعلي بعد العروض', 'سعر الكرتونة', 'التكلفة', 'المخزون (كرتونة)', 'أقصى خصم آمن', 'سعر العرض المقترح', 'الخصم المقترح', 'الهامش بعد العرض', 'سبب الاقتراح'],
+        types: ['t', 't', 'i', 'i', 'i', 'p', 'i', 'i', 'i', 'p', 'i', 'p', 'p', 't'],
+        note: `أصناف عليها طلب في شيت الأداء ومخزونها يغطي المباع في الشيت (وأقله 5 كراتين)، مرتبة بقوة الطلب × الخصم. سعر العرض المقترح يحافظ على هامش ${C.pct(FLOOR)} على الأقل (سقف الخصم 8%). الأرقام من شيت الأداء المرفوع${state.perf && state.perf.at ? ' (' + String(state.perf.at).slice(0, 10) + ')' : ''}. الأرقام اقتراح مش قرار.`,
+        rows: picks.map(x => [x.p.sku, x.p.name, x.s.orders, x.s.cases, x.s.sales, x.s.post, x.p.price, x.p.cost, x.p.stock, x.maxD, x.offer, x.d, x.after, x.why]) }
+      : { id: 'offers', title: 'اقتراح أصناف للعروض', upload: true, head, types, note: perf.size ? 'مفيش أصناف تنطبق عليها الشروط (طلب فعلي + مخزون + هامش ≥ 5%).' : 'ارفع شيت أداء المنتجات (Product Activity) عشان أقترح عروض بناءً على المبيعات الفعلية. دلوقتي بعرض الأعلى هامشًا من الكتالوج بس.',
         rows: items.filter(p => p.stock >= 5 && rate(p) >= 0.08 && rate(p) <= 0.4).sort((a, b) => rate(b) - rate(a)).slice(0, 50).map(row) },
       { id: 'loss', title: 'أصناف بتخسر', head, types, note: 'سعر البيع أقل من تكلفة الشراء.', rows: items.filter(p => p.stock > 0 && rate(p) < 0).sort((a, b) => rate(a) - rate(b)).map(row) },
     ];
@@ -1615,6 +1653,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       : type === 'p' ? `<td><bdi dir="ltr">${C.pct(v)}</bdi></td>` : type === 's' ? `<td>${share(v, 1)}</td>` : `<td>${v === null ? '—' : `<bdi dir="ltr">${C.dec(v, String(head).includes('المخزون') ? 1 : 0)}</bdi>`}</td>`;
     return `<section class="card"><div class="head"><h2>تحليلات</h2><div class="seg">${list.map(x => `<button class="${x.id === t.id ? 'on' : ''}" data-tab="${x.id}">${x.title}</button>`).join('')}</div>
       <span><button class="btn green" data-act="xlsx-tab" data-id="${t.id}">⬇ Excel للجدول ده</button> <button class="btn ghost" data-act="xlsx-analytics">⬇ كل التحليلات Excel</button></span></div>
+      ${t.upload && window.__isAdmin && window.__isAdmin() ? `<div class="upload-line"><label class="btn primary">⬆ ارفع شيت أداء المنتجات<input type="file" class="perf-file" accept=".csv,.xlsx" hidden></label> <span class="hint">ملف Product Activity: كود الصنف، Orders، Cases، Gross Sales، Profit، Pre/Post Promo.</span></div>` : ''}
       ${stale ? '<p class="neg">⚠ الكتالوج المحفوظ قديم (التكلفة من عمود Front Margin). ارفع تقرير المنتجات تاني عشان التكلفة والمخزون يتصلحوا.</p>' : ''}${t.note ? `<p class="hint">${esc(t.note)}</p>` : ''}
       <div class="scroll tall"><table><thead><tr>${t.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rows.slice(0, 200).map(row => `<tr>${row.map((v, i) => cell(v, t.types[i], t.head[i])).join('')}</tr>`).join('')}</tbody></table></div></section>`;
   }
@@ -2654,6 +2693,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     },
   };
   document.addEventListener('change', async e => {
+    if (e.target.matches('.perf-file')) {
+      const file = e.target.files[0]; e.target.value = '';
+      if (!file || !admin) return;
+      try {
+        const res = await C.readAny(window.JSZip, await file.arrayBuffer());
+        const rows = res.table && C.parsePerf(res.table);
+        if (!rows) throw new Error('الشيت لازم يكون فيه أعمدة #، Name، Orders، Cases، Gross Sales.');
+        addOps([{ t: 'perf', rows, at: new Date().toISOString() }]); view.tab = 'offers'; render();
+        toast(`تم رفع أداء ${C.num(rows.length)} صنف. الاقتراحات اتحدثت.`);
+      } catch (err) { toast(err.message, true); }
+      return;
+    }
     if (!e.target.matches('.intake-file')) return;
     const file = e.target.files[0]; e.target.value = '';
     if (!file || !admin) return;
