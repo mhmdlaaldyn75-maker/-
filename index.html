@@ -555,7 +555,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const num = (r, n) => { const v = C.parseNumber(get(r, n)); return Number.isFinite(v) ? v : 0; };
     const hasCost = col('purchase price (weighted average)') >= 0;
     const info = { total: 0, cancelled: 0, returned: 0, pending: 0, open: 0, bad: 0 };
-    const days = new Map(), lost = new Map(), pending = new Map(), cust = new Map(), hrs = new Map();
+    const days = new Map(), lost = new Map(), pending = new Map(), cust = new Map(), hrs = new Map(), lostDays = new Map();
     const bump = (map, key, values) => { const v = map[key] || (map[key] = values.map(() => 0)); values.forEach((n, i) => { v[i] += n; }); };
     const slot = (map, key, make) => map.get(key) || map.set(key, make()).get(key);
     const blank = (date, channel, batch) => ({ date, person: '', channel, batch, sales: 0, margin: hasCost ? 0 : null, orders: 0, notes: '', x: { fees: 0, via: {}, gov: {}, rep: {}, pay: {}, cust: {} } });
@@ -579,6 +579,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         side[0]++; side[1] += value;
         bump(l.gov, str(r, 'governorate') || '—', [1, value]);
         if (who) { if (cancelled) { who.can += value; who.nCan++; } else { who.ret += value; who.nRet++; } }
+        if (code) { // لكل عميل في كل يوم لوحده (للفلتر بالأيام)
+          const e = slot(lostDays, [ck, code, date].join('|'), () => ({ code, ck, channel, date, can: 0, ret: 0, nCan: 0, nRet: 0 }));
+          if (cancelled) { e.can += value; e.nCan++; } else { e.ret += value; e.nRet++; }
+        }
         return;
       }
       // تاريخ البيع = تاريخ التسليم الفعلي (بدون الوقت)
@@ -640,9 +644,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const names = {}, follow = [];
     Object.values(byChannel).forEach(list => {
       list.slice().sort((x, y) => y.delivered - x.delivered).slice(0, 60).forEach(c => { names[c.code] = [c.name, c.region]; });
-      list.filter(c => !c.delivered && (c.can + c.ret) > 0).sort((x, y) => (y.can + y.ret) - (x.can + x.ret)).slice(0, 60)
-        .forEach(c => follow.push({ code: c.code, name: c.name, region: c.region, channel: c.channel, can: round(c.can), ret: round(c.ret), nCan: c.nCan, nRet: c.nRet }));
     });
+    // كل (عميل × يوم) فيه ملغي أو مرتجع، مع علامة هل اتسلم له أي طلب في التقرير
+    lostDays.forEach(e => { const who = cust.get(e.ck + '|' + e.code) || {}; follow.push({ code: e.code, name: who.name || '', region: who.region || '', channel: e.channel, date: e.date, can: round(e.can), ret: round(e.ret), nCan: e.nCan, nRet: e.nRet, got: !!who.delivered }); });
+    follow.sort((x, y) => y.date.localeCompare(x.date) || (y.can + y.ret) - (x.can + x.ret));
     const months = [...new Set(records.map(r => r.batch).concat([...lost.values()].map(l => l.batch)))];
     const r2 = list => list.map(n => Math.round(n * 100) / 100);
     const hours = [...hrs.values()].map(h => ({ channel: h.channel, p: r2(h.p), pm: r2(h.pm), t: r2(h.t), tm: r2(h.tm) }));
@@ -1523,7 +1528,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         Object.entries(l.gov).forEach(([k, v]) => add(out.govLost, k, v));
       });
       rep.pending.forEach(p => { if (mine(p.channel)) { out.pending[0] += p.n; out.pending[1] += p.value; } });
-      out.follow = rep.follow.filter(f => month === rep.day.slice(0, 7) && mine(f.channel)).sort((a, b) => b.value - a.value);
+      out.follow = rep.follow.filter(f => (f.date ? f.date.startsWith(month) : month === rep.day.slice(0, 7)) && mine(f.channel));
     }
     return out;
   }
@@ -1585,7 +1590,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
   /* ---------------- التحليلات ---------------- */
   const share = (v, total) => total ? `<div class="mini"><i style="width:${Math.max(0, Math.min(100, v / total * 100))}%"></i></div>${C.pct(v / total)}` : '—';
-  function tables(state, r, from, to) {
+  const dayShort = d => String(+d.slice(8)); 
+  function followRows(list, view) {
+    const sel = view && view.followDays ? new Set(view.followDays) : null;
+    const map = new Map();
+    list.forEach(f => {
+      if (f.date && (f.date < view.from || f.date > view.to || (sel && !sel.has(f.date)))) return;
+      const k = f.channel + '|' + f.code, e = map.get(k) || map.set(k, { f, days: new Set(), can: 0, ret: 0, nCan: 0, nRet: 0, got: false }).get(k);
+      if (f.date) e.days.add(f.date);
+      e.can += f.can === undefined ? f.value || 0 : f.can; e.ret += f.ret || 0; e.nCan += f.nCan === undefined ? f.n || 0 : f.nCan; e.nRet += f.nRet || 0; e.got = e.got || !!f.got;
+    });
+    return [...map.values()].sort((a, b) => (b.can + b.ret) - (a.can + a.ret)).map(e => [e.f.code, e.f.name, e.f.region, e.f.channel, [...e.days].sort().map(dayShort).join('، ') || '—', e.can, e.nCan, e.ret, e.nRet, e.got ? 'نعم' : 'لا']);
+  }
+  function followDaysList(state, r, view) {
+    const d = collect(state, namesOf(r), r.month, view.from, view.to);
+    return [...new Set(d.follow.map(f => f.date).filter(Boolean))].sort();
+  }
+  function tables(state, r, from, to, view) {
+    view = view || { from, to };
     const d = collect(state, namesOf(r), r.month, from, to);
     const names = (state.report && state.report.names) || {};
     const byValue = (map, i = 0) => Object.entries(map).sort((a, b) => b[1][i] - a[1][i]);
@@ -1609,8 +1631,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         'الطلبات التي سجلها مندوب أو تلي سيلز فقط.'),
       tab('cust', 'أكبر العملاء', ['كود العميل', 'الاسم', 'المنطقة', 'المبيعات', 'الطلبات'], ['t', 't', 't', 'i', 'i'],
         byValue(d.cust).slice(0, 50).map(([k, v]) => [k, (names[k] || [''])[0], (names[k] || ['', ''])[1], v[0], v[1]])),
-      tab('follow', 'متابعة العملاء', ['كود العميل', 'الاسم', 'المنطقة', 'القناة', 'قيمة الملغي', 'عدد الملغي', 'قيمة المرتجع', 'عدد المرتجع'], ['t', 't', 't', 't', 'i', 'i', 'i', 'i'],
-        d.follow.map(f => [f.code, f.name, f.region, f.channel, f.can === undefined ? f.value : f.can, f.nCan === undefined ? f.n : f.nCan, f.ret || 0, f.nRet || 0]), 'عملاء لهم إلغاء أو مرتجع ولم يستلموا أي طلب في التقرير. (للشهر كله، لا يتأثر بالفترة)'),
+      tab('follow', 'متابعة العملاء', ['كود العميل', 'الاسم', 'المنطقة', 'القناة', 'الأيام', 'قيمة الملغي', 'عدد الملغي', 'قيمة المرتجع', 'عدد المرتجع', 'اتسلم له طلب؟'], ['t', 't', 't', 't', 't', 'i', 'i', 'i', 'i', 't'],
+        followRows(d.follow, view), 'عملاء لهم إلغاء أو مرتجع. اختار يوم أو أكتر من فلتر "الأيام"، ولو اخترت أكتر من يوم القيم بتتجمع لكل عميل. "اتسلم له طلب؟" = لا يعني إنه ما استلمش أي طلب في التقرير (الأهم للمتابعة).'),
       tab('pay', 'الدفع', dimHead('طريقة الدفع'), dimTypes, dim(d.pay)),
     ];
   }
@@ -1646,13 +1668,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
   function analytics(state, r, view) {
     const stale = (state.catalog || []).length && state.catalog[0].units === undefined;
-    const list = tables(state, r, view.from, view.to).concat(catalogTables(state)).filter(t => t.rows.length);
+    const list = tables(state, r, view.from, view.to, view).concat(catalogTables(state)).filter(t => t.rows.length || t.id === 'follow' && followDaysList(state, r, view).length);
     if (!list.length) return '';
     const t = list.find(x => x.id === view.tab) || list[0];
     const cell = (v, type, head) => type === 't' ? `<td class="${String(v).length > 28 ? 'wrap' : ''}">${esc(v) || '—'}</td>`
       : type === 'p' ? `<td><bdi dir="ltr">${C.pct(v)}</bdi></td>` : type === 's' ? `<td>${share(v, 1)}</td>` : `<td>${v === null ? '—' : `<bdi dir="ltr">${C.dec(v, String(head).includes('المخزون') ? 1 : 0)}</bdi>`}</td>`;
     return `<section class="card"><div class="head"><h2>تحليلات</h2><div class="seg">${list.map(x => `<button class="${x.id === t.id ? 'on' : ''}" data-tab="${x.id}">${x.title}</button>`).join('')}</div>
       <span><button class="btn green" data-act="xlsx-tab" data-id="${t.id}">⬇ Excel للجدول ده</button> <button class="btn ghost" data-act="xlsx-analytics">⬇ كل التحليلات Excel</button></span></div>
+      ${t.id === 'follow' ? `<div class="upload-line"><button class="btn ghost" data-act="follow-days">الأيام: ${view.followDays ? view.followDays.length + ' مختارة' : 'كل الأيام'} ▾</button></div>` : ''}
       ${t.upload && window.__isAdmin && window.__isAdmin() ? `<div class="upload-line"><label class="btn primary">⬆ ارفع شيت أداء المنتجات<input type="file" class="perf-file" accept=".csv,.xlsx" hidden></label> <span class="hint">ملف Product Activity: كود الصنف، Orders، Cases، Gross Sales، Profit، Pre/Post Promo.</span></div>` : ''}
       ${stale ? '<p class="neg">⚠ الكتالوج المحفوظ قديم (التكلفة من عمود Front Margin). ارفع تقرير المنتجات تاني عشان التكلفة والمخزون يتصلحوا.</p>' : ''}${t.note ? `<p class="hint">${esc(t.note)}</p>` : ''}
       <div class="scroll tall"><table><thead><tr>${t.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rows.slice(0, 200).map(row => `<tr>${row.map((v, i) => cell(v, t.types[i], t.head[i])).join('')}</tr>`).join('')}</tbody></table></div></section>`;
@@ -1748,7 +1771,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     return extra.concat(tables(state, r, v.from, v.to).concat(catalogTables(state)).filter(t => t.rows.length && (!only || t.id === only))
       .map(t => ({ name: t.title, rtl: true, columns: t.head.map((h, i) => ({ header: h, type: decHeads.includes(h) ? 'dec' : type[t.types[i]], width: i < 2 ? 26 : 16 })), rows: t.rows })));
   }
-  window.Views = { today, analytics, exportSheets, hourlyTable };
+  window.Views = { today, analytics, exportSheets, hourlyTable, followDaysList };
 })();
 
 </script>
@@ -1913,7 +1936,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   // كل العرض والتصدير بيشتغل على البيانات بعد الفلتر؛ التعديل بيفضل على البيانات الكاملة
   function withFilter(fn) { const full = state; fullState = full; state = filteredState(full); try { return fn(); } finally { state = full; fullState = null; } }
   window.__isAdmin = () => admin;
-  function render() { withFilter(renderView); if (window.Filters) window.Filters.enhance(document.getElementById('app')); }
+  // مكان السكرول جوه الجداول (الطويلة) بيتحفظ، عشان وإنت بتملا الأنشطة ما يرجعش لفوق
+  const scrollKey = (el, i) => { const s = el.closest('section'), h = s && s.querySelector('h2'); return (h ? h.textContent.trim() : '') + '#' + i; };
+  const boxes = () => { const seen = {}; return [...document.querySelectorAll('#app .scroll')].map(el => { const h = scrollKey(el, 0).split('#')[0]; seen[h] = (seen[h] || 0) + 1; return [h + '#' + seen[h], el]; }); };
+  function render() {
+    const saved = new Map(boxes().map(([k, el]) => [k, [el.scrollTop, el.scrollLeft]]));
+    withFilter(renderView);
+    boxes().forEach(([k, el]) => { const s = saved.get(k); if (s) { el.scrollTop = s[0]; el.scrollLeft = s[1]; } });
+    if (window.Filters) window.Filters.enhance(document.getElementById('app'));
+  }
   function channelNote() {
     if (!view.channels) return '';
     const set = new Set(view.channels), partial = state.targets.filter(t => view.month === t.month && C.splitChannels(t.channel).some(c => !set.has(C.channelKey(c))));
@@ -2627,7 +2658,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   /* ============ التصدير والمشاركة ============ */
-  const exportView = () => ({ month: view.month, person: view.person === 'all' ? null : view.person, from: view.from, to: view.to });
+  const exportView = () => ({ month: view.month, person: view.person === 'all' ? null : view.person, from: view.from, to: view.to, followDays: view.followDays });
   const fileBase = () => `target_${view.month}_${(view.person === 'all' ? 'all' : view.person).replace(/\s+/g, '-')}`;
   const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   async function exportXlsx() {
@@ -2685,6 +2716,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       window.Filters.popup(t, { items, allowed: cur, onChange: set => { view.channels = set.size === items.length ? null : [...set]; render(); window.Filters.close(); const b = document.querySelector('[data-act=channels]'); if (b) b.click(); } });
     },
     'channels-all': () => { view.channels = null; render(); },
+    'follow-days': t => {
+      const r = current(ensureView().people), days = V.followDaysList(state, r, view);
+      if (!days.length) return toast('مفيش ملغي أو مرتجع بتواريخ في البيانات. ارفع تقرير الطلبات تاني.', true);
+      const items = days.map(d => ({ v: d, label: `${C.dayLabel(d)} · ${C.DAY_NAMES[C.weekday(d)]}` })), cur = view.followDays ? new Set(view.followDays) : new Set(days);
+      window.Filters.popup(t, { items, allowed: cur, onChange: set => { view.followDays = set.size === days.length ? null : [...set]; render(); window.Filters.close(); const b = document.querySelector('[data-act=follow-days]'); if (b) b.click(); } });
+    },
     reset: () => { if (confirm('سيتم مسح كل البيانات الحالية. متأكد؟')) addOps([{ t: 'reset' }]); },
     sample: () => {
       view.month = null;
